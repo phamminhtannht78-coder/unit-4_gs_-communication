@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 4 Communication - Everyday English & Traditions (Tiếng Anh 9)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 55%, #dcedc8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        /* Đồng bộ cỡ chữ cơ sở 16px gọn gàng, rõ nét */
+        button, input, select, textarea, p, span, div, label, td, th, li {
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
+        h1, h2 {
+            font-size: 20px;
+            line-height: 1.35;
+        }
+
+        h3 {
+            font-size: 17px;
+            line-height: 1.4;
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); }
+            100% { transform: translateY(105vh) translateX(25px); }
+        }
+
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 28px -6px rgba(27, 94, 32, 0.16), 0 4px 10px -4px rgba(27, 94, 32, 0.08);
+        }
+
+        /* Thẻ kéo thả */
+        .drag-chip {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+
+        .drag-chip:active {
+            cursor: grabbing;
+            transform: scale(0.97);
+        }
+
+        .drag-chip.dragging {
+            opacity: 0.45;
+            transform: scale(0.95);
+        }
+
+        /* Ô thả đáp án */
+        .drop-zone {
+            min-height: 40px;
+            border: 2px dashed #059669;
+            background-color: #ecfdf5;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 12px;
+            font-weight: 700;
+            color: #065f46;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            vertical-align: middle;
+        }
+
+        .drop-zone:hover, .drop-zone.drag-over {
+            background-color: #fef3c7;
+            border-color: #d97706;
+            transform: scale(1.02);
+        }
+
+        .drop-zone.ready-target {
+            border-color: #d97706;
+            background-color: #fffbeb;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+        }
+
+        .drop-zone.correct {
+            border: 2px solid #059669;
+            background-color: #d1fae5;
+            color: #064e3b;
+        }
+
+        .drop-zone.incorrect {
+            border: 2px solid #dc2626;
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between text-gray-800 relative selection:bg-emerald-200">
+
+    <canvas id="fireworks-canvas"></canvas>
+    <div id="snow-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Header Navigation -->
+    <header class="w-full bg-emerald-800 text-white py-3 px-5 shadow-lg z-10 flex flex-wrap justify-between items-center sticky top-0 backdrop-blur-md bg-opacity-95 border-b border-emerald-600">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center shadow-inner text-xl">
+                🏮
+            </div>
+            <div>
+                <h1 class="font-extrabold tracking-tight text-white">Unit 4: Remembering the Past</h1>
+                <p class="text-emerald-200 font-medium hidden sm:block">Communication (Trang 45 & 46) • Everyday English & Family Traditions</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2.5 mt-2 sm:mt-0">
+            <div id="progress-badge" class="bg-emerald-950/80 border border-emerald-500 px-3.5 py-1 rounded-full font-semibold text-emerald-200 shadow-sm">
+                Tab 1: 0 / 5 câu
+            </div>
+            <div class="bg-amber-400 text-emerald-950 font-extrabold px-3.5 py-1 rounded-full shadow-md flex items-center space-x-1">
+                <span>⭐ Điểm:</span>
+                <span id="score-display">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-5 z-10">
+        <div class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 card-shadow border-2 border-emerald-200 space-y-5">
+
+            <!-- 5-Tab Navigation Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 bg-emerald-100/90 p-2 rounded-2xl border border-emerald-300">
+                <button id="tab-btn-1" onclick="switchTab(1)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-emerald-700 text-white shadow">
+                    💬 1. Everyday English
+                </button>
+                <button id="tab-btn-2" onclick="switchTab(2)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200">
+                    🎭 2. Bài 2: Tình huống
+                </button>
+                <button id="tab-btn-3" onclick="switchTab(3)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200">
+                    📖 3. Bài 3: Bảng 3 cột
+                </button>
+                <button id="tab-btn-4" onclick="switchTab(4)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200">
+                    🗣️ 4. Bài 4: Hỏi & Đáp
+                </button>
+                <button id="tab-btn-5" onclick="switchTab(5)" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200">
+                    🎤 5. Bài 5: Thuyết trình
+                </button>
+            </div>
+
+            <!-- ==================== TAB 1: EVERYDAY ENGLISH (BÀI 1 & MINI-GAME) ==================== -->
+            <section id="tab-section-1" class="space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full">Everyday English • Thanking and responding</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">1. Listen and read the conversations. Pay attention to the highlighted parts.</h2>
+                </div>
+
+                <!-- 2 Hội thoại mẫu trang 45 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Hội thoại 1 -->
+                    <div class="bg-sky-50/80 border-2 border-sky-300 rounded-2xl p-4 space-y-2.5 shadow-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="bg-sky-600 text-white font-bold px-2.5 py-0.5 rounded-lg">Hội thoại ①</span>
+                            <button type="button" onclick="playDialogAudio(1)" class="bg-amber-300 hover:bg-amber-400 text-emerald-950 font-bold px-3 py-1 rounded-xl shadow-sm cursor-pointer">
+                                🔊 Nghe hội thoại 1
+                            </button>
+                        </div>
+                        <p class="text-gray-900">
+                            <b>Kate:</b> <mark class="bg-amber-200 px-1.5 py-0.5 rounded font-bold">Thank you very much for</mark> showing us around Angkor Wat.
+                        </p>
+                        <p class="text-gray-900">
+                            <b>Guide:</b> <mark class="bg-amber-200 px-1.5 py-0.5 rounded font-bold">You're welcome.</mark>
+                        </p>
+                        <p class="text-sky-900 italic border-t border-sky-200 pt-2">
+                            🇻🇳 <b>Kate:</b> Cảm ơn anh rất nhiều vì đã dẫn chúng tôi đi tham quan Angkor Wat.<br>
+                            <b>Hướng dẫn viên:</b> Không có gì ạ.
+                        </p>
+                    </div>
+
+                    <!-- Hội thoại 2 -->
+                    <div class="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-4 space-y-2.5 shadow-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="bg-amber-600 text-white font-bold px-2.5 py-0.5 rounded-lg">Hội thoại ②</span>
+                            <button type="button" onclick="playDialogAudio(2)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded-xl shadow-sm cursor-pointer">
+                                🔊 Nghe hội thoại 2
+                            </button>
+                        </div>
+                        <p class="text-gray-900">
+                            <b>Alice:</b> <mark class="bg-amber-200 px-1.5 py-0.5 rounded font-bold">Thanks a lot for</mark> telling us about life in the countryside.
+                        </p>
+                        <p class="text-gray-900">
+                            <b>Mi:</b> <mark class="bg-amber-200 px-1.5 py-0.5 rounded font-bold">No problem.</mark>
+                        </p>
+                        <p class="text-amber-950 italic border-t border-amber-200 pt-2">
+                            🇻🇳 <b>Alice:</b> Cảm ơn bạn rất nhiều vì đã kể cho chúng mình nghe về cuộc sống ở nông thôn.<br>
+                            <b>Mi:</b> Không sao đâu / Không có gì mà.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bảng tóm tắt cấu trúc Cảm ơn & Đáp lại -->
+                <div class="bg-emerald-50/90 border border-emerald-300 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <h3 class="font-extrabold text-emerald-900">🙏 Cách nói lời cảm ơn (Thanking):</h3>
+                        <ul class="list-disc list-inside space-y-1 text-gray-800">
+                            <li><b>Thank you (very much) for + V-ing / N</b> <button type="button" onclick="speakText('Thank you very much for helping me.')" class="bg-white border border-emerald-300 px-2 rounded cursor-pointer">🔊</button></li>
+                            <li><b>Thanks (a lot) for + V-ing / N</b> <button type="button" onclick="speakText('Thanks a lot for your advice.')" class="bg-white border border-emerald-300 px-2 rounded cursor-pointer">🔊</button></li>
+                            <li><b>I'm really grateful for + N / V-ing</b> <button type="button" onclick="speakText('I am really grateful for your support.')" class="bg-white border border-emerald-300 px-2 rounded cursor-pointer">🔊</button></li>
+                        </ul>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="font-extrabold text-emerald-900">😊 Cách đáp lại lời cảm ơn (Responding):</h3>
+                        <ul class="list-disc list-inside space-y-1 text-gray-800">
+                            <li><b>You're welcome.</b> (Không có gì.) <button type="button" onclick="speakText('You are welcome.')" class="bg-white border border-emerald-300 px-2 rounded cursor-pointer">🔊</button></li>
+                            <li><b>No problem. / Not at all.</b> (Không vấn đề gì.) <button type="button" onclick="speakText('No problem. Not at all.')" class="bg-white border border-emerald-300 px-2 rounded cursor-pointer">🔊</button></li>
+                            <li><b>My pleasure. / Don't mention it.</b> (Rất hân hạnh.) <button type="button" onclick="speakText('My pleasure. Do not mention it.')" class="bg-white border border-emerald-300 px-2 rounded cursor-pointer">🔊</button></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Mini-Game 5 câu hỏi tình huống -->
+                <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-emerald-100 pb-2">
+                        <h3 class="font-extrabold text-emerald-950">🎯 Mini-Game: Chọn lời cảm ơn hoặc lời đáp tự nhiên nhất (5 câu)</h3>
+                        <button type="button" onclick="resetTab1()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold px-3 py-1 rounded-xl cursor-pointer">
+                            🔄 Làm lại
+                        </button>
+                    </div>
+                    <div id="t1-quiz-list" class="space-y-3.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: BÀI 2 - LUYỆN HỘI THOẠI TÌNH HUỐNG ==================== -->
+            <section id="tab-section-2" class="hidden space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full">Bài 2 • Work in pairs</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Make similar conversations to express thanks and respond in the following situations.</h2>
+                    <p class="text-emerald-700 font-medium">(Kéo thả hoặc bấm chọn các lượt lời để ghép thành 2 đoạn hội thoại hoàn chỉnh)</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="t2-situations-container"></div>
+
+                <div class="flex flex-wrap justify-between items-center pt-3 gap-3 border-t border-emerald-100">
+                    <button type="button" onclick="resetTab2()" class="bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                        🔄 Làm Lại Bài 2
+                    </button>
+                    <div class="flex gap-2.5">
+                        <button type="button" onclick="checkTab2()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                            Kiểm Tra & Xem Hội Thoại Mẫu ✓
+                        </button>
+                        <button type="button" onclick="switchTab(3)" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold py-2 px-5 rounded-xl shadow cursor-pointer">
+                            Sang Bài 3 ➔
+                        </button>
+                    </div>
+                </div>
+
+                <div id="t2-explanation-panel" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                    <div id="t2-result-banner" class="font-extrabold text-center p-2.5 rounded-xl"></div>
+                    <div id="t2-explanations-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: BÀI 3 - ĐỌC HIỂU & BẢNG 3 CỘT ANNIVERSARIES / FESTIVALS / HOLIDAYS ==================== -->
+            <section id="tab-section-3" class="hidden space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full">Bài 3 • How our families keep traditions alive</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Read the passage and complete the table.</h2>
+                    <p class="text-emerald-700 font-medium">(Đọc đoạn văn trang 45–46 và kéo thả hoặc bấm chọn từ điền vào 5 ô trống trong bảng 3 cột)</p>
+                </div>
+
+                <!-- Khung bài đọc đầy đủ trang 45 - 46 -->
+                <div class="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 space-y-3 shadow-inner">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="font-extrabold text-amber-950">📜 Bài đọc: How our families keep traditions alive</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="speakPassage()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1 rounded-xl shadow-sm cursor-pointer">
+                                🔊 Nghe toàn đoạn văn
+                            </button>
+                            <button type="button" onclick="togglePassageVi()" class="bg-white hover:bg-amber-100 text-amber-950 border border-amber-400 font-bold px-3.5 py-1 rounded-xl cursor-pointer">
+                                🇻🇳 Ẩn / Hiện bản dịch
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-gray-900 leading-relaxed bg-white/80 p-3.5 rounded-xl border border-amber-200">
+                        Most of Vietnamese families have customs and traditions that they have observed for many generations. Firstly, they worship their ancestors, and they celebrate their <span class="underline decoration-emerald-500 decoration-2 font-semibold">death anniversaries</span> every year. That's the way they show their gratitude to their ancestors and teach their young children about traditions. Secondly, they take part in many national and regional festivals, for example the <span class="underline decoration-emerald-500 decoration-2 font-semibold">Mid-Autumn Festival</span> and the <span class="underline decoration-emerald-500 decoration-2 font-semibold">New Harvest Festival</span>. Thirdly, they celebrate many holidays during the year such as <span class="underline decoration-emerald-500 decoration-2 font-semibold">Tet</span> and <span class="underline decoration-emerald-500 decoration-2 font-semibold">National Day</span>. In this way, they keep their traditions alive and pass them down to the next generation.
+                    </p>
+
+                    <div id="t3-passage-vi" class="hidden bg-emerald-50/90 border border-emerald-300 p-3.5 rounded-xl text-emerald-950 italic">
+                        <b>🇻🇳 Bản dịch tiếng Việt:</b> Hầu hết các gia đình Việt Nam đều có những phong tục và truyền thống mà họ đã gìn giữ qua nhiều thế hệ. Thứ nhất, họ thờ cúng tổ tiên và tổ chức <b>ngày giỗ (death anniversaries)</b> hằng năm. Đó là cách họ bày tỏ lòng biết ơn đối với tổ tiên và dạy cho con nhỏ về truyền thống. Thứ hai, họ tham gia nhiều lễ hội cấp quốc gia và khu vực, ví dụ như <b>Tết Trung Thu (Mid-Autumn Festival)</b> và <b>Lễ hội Mùa gặt Mới (New Harvest Festival)</b>. Thứ ba, họ kỷ niệm nhiều ngày lễ lớn trong năm như <b>Tết Nguyên Đán (Tet)</b> và <b>Ngày Quốc Khánh (National Day)</b>. Bằng cách này, họ giữ cho truyền thống luôn sống mãi và truyền lại cho thế hệ mai sau.
+                    </div>
+                </div>
+
+                <!-- Kho từ kéo thả cho Bảng 3 cột -->
+                <div class="bg-emerald-50/90 border-2 border-emerald-300 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="font-extrabold text-emerald-900">📦 Kho từ vựng (Word Bank):</span>
+                        <span id="t3-hint-bar" class="text-amber-950 font-semibold bg-amber-100 px-3 py-0.5 rounded-lg border border-amber-300">
+                            💡 Kéo thả thẻ từ hoặc bấm chọn từ rồi chạm vào ô trống (1)–(5)
+                        </span>
+                    </div>
+                    <div id="t3-word-bank" class="flex flex-wrap gap-2.5 pt-1"></div>
+                </div>
+
+                <!-- Bảng 3 cột chính xác như sách giáo khoa trang 46 -->
+                <div class="overflow-x-auto rounded-2xl border-2 border-sky-400 shadow-sm bg-white">
+                    <table class="w-full border-collapse text-left">
+                        <thead>
+                            <tr class="bg-sky-600 text-white font-extrabold">
+                                <th class="p-3.5 border-r border-sky-400 w-1/3">Anniversaries</th>
+                                <th class="p-3.5 border-r border-sky-400 w-1/3">Festivals</th>
+                                <th class="p-3.5 w-1/3">Holidays</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-sky-50/50">
+                            <tr>
+                                <!-- Cột 1: Anniversaries -->
+                                <td class="p-4 border-r border-sky-200 align-top">
+                                    <div class="flex flex-wrap items-center gap-1.5 font-bold text-gray-900">
+                                        <span class="text-orange-600 font-extrabold">1.</span>
+                                        <span id="t3-slot-1" class="drop-zone min-w-[130px]" onclick="handleT3SlotClick(1)" ondragover="handleT3DragOver(event, 1)" ondragleave="handleT3DragLeave(1)" ondrop="handleT3Drop(event, 1)">_________</span>
+                                        <span>anniversaries</span>
+                                    </div>
+                                </td>
+
+                                <!-- Cột 2: Festivals -->
+                                <td class="p-4 border-r border-sky-200 align-top space-y-3">
+                                    <div class="flex flex-wrap items-center gap-1.5 font-bold text-gray-900">
+                                        <span class="text-orange-600 font-extrabold">2.</span>
+                                        <span id="t3-slot-2" class="drop-zone min-w-[140px]" onclick="handleT3SlotClick(2)" ondragover="handleT3DragOver(event, 2)" ondragleave="handleT3DragLeave(2)" ondrop="handleT3Drop(event, 2)">_________</span>
+                                        <span>Festival</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5 font-bold text-gray-900">
+                                        <span class="text-orange-600 font-extrabold">3.</span>
+                                        <span id="t3-slot-3" class="drop-zone min-w-[145px]" onclick="handleT3SlotClick(3)" ondragover="handleT3DragOver(event, 3)" ondragleave="handleT3DragLeave(3)" ondrop="handleT3Drop(event, 3)">_________</span>
+                                        <span>Festival</span>
+                                    </div>
+                                </td>
+
+                                <!-- Cột 3: Holidays -->
+                                <td class="p-4 align-top space-y-3">
+                                    <div class="flex flex-wrap items-center gap-1.5 font-bold text-gray-900">
+                                        <span class="text-orange-600 font-extrabold">4.</span>
+                                        <span id="t3-slot-4" class="drop-zone min-w-[140px]" onclick="handleT3SlotClick(4)" ondragover="handleT3DragOver(event, 4)" ondragleave="handleT3DragLeave(4)" ondrop="handleT3Drop(event, 4)">_________</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5 font-bold text-gray-900">
+                                        <span class="text-orange-600 font-extrabold">5.</span>
+                                        <span id="t3-slot-5" class="drop-zone min-w-[155px]" onclick="handleT3SlotClick(5)" ondragover="handleT3DragOver(event, 5)" ondragleave="handleT3DragLeave(5)" ondrop="handleT3Drop(event, 5)">_________</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Nút hành động Tab 3 -->
+                <div class="flex flex-wrap justify-between items-center pt-3 gap-3 border-t border-emerald-100">
+                    <button type="button" onclick="resetTab3()" class="bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                        🔄 Làm Lại Bài 3
+                    </button>
+                    <div class="flex gap-2.5">
+                        <button type="button" onclick="checkTab3()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                            Kiểm Tra & Giải Thích Dẫn Chứng ✓
+                        </button>
+                        <button type="button" onclick="switchTab(4)" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold py-2 px-5 rounded-xl shadow cursor-pointer">
+                            Sang Bài 4 ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bảng giải thích Tab 3 -->
+                <div id="t3-explanation-panel" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                    <div id="t3-result-banner" class="font-extrabold text-center p-2.5 rounded-xl"></div>
+                    <div id="t3-explanations-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: BÀI 4 - WORK IN PAIRS: ASK AND ANSWER ==================== -->
+            <section id="tab-section-4" class="hidden space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full">Bài 4 • Work in pairs</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Ask and answer about how your family observes customs and traditions.</h2>
+                    <p class="text-emerald-700 font-medium">(Luyện hỏi đáp theo cặp dựa trên ví dụ mẫu và trò chơi ghép cặp câu hỏi – câu trả lời)</p>
+                </div>
+
+                <!-- Ví dụ chuẩn trang 46 -->
+                <div class="bg-sky-50/90 border-2 border-sky-300 rounded-2xl p-4 space-y-2 shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="font-extrabold text-sky-900">📌 Example (Ví dụ mẫu trong sách giáo khoa):</span>
+                        <button type="button" onclick="playPairExample()" class="bg-amber-300 hover:bg-amber-400 text-emerald-950 font-bold px-3.5 py-1 rounded-xl shadow-sm cursor-pointer">
+                            🔊 Nghe ví dụ A & B
+                        </button>
+                    </div>
+                    <p class="text-gray-900"><b>A:</b> What festival(s) does your family celebrate every year?</p>
+                    <p class="text-gray-900"><b>B:</b> We celebrate Hung Kings' Temple Festival.</p>
+                    <p class="text-sky-900 italic border-t border-sky-200 pt-1.5">
+                        🇻🇳 <b>A:</b> Gia đình bạn tổ chức (tham gia) lễ hội nào hằng năm? — <b>B:</b> Gia đình mình tham gia Lễ hội Đền Hùng.
+                    </p>
+                </div>
+
+                <!-- Kho câu trả lời kéo thả / chọn ghép cặp -->
+                <div class="bg-emerald-50/90 border-2 border-emerald-300 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="font-extrabold text-emerald-900">💬 Kho câu trả lời mẫu (Responses):</span>
+                        <span id="t4-hint-bar" class="text-amber-950 font-semibold bg-amber-100 px-3 py-0.5 rounded-lg border border-amber-300">
+                            💡 Kéo thả hoặc bấm chọn câu trả lời B rồi chạm vào ô trống của câu hỏi A tương ứng
+                        </span>
+                    </div>
+                    <div id="t4-answer-bank" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1"></div>
+                </div>
+
+                <!-- 4 Cặp câu hỏi A -> B -->
+                <div id="t4-pairs-list" class="space-y-3.5"></div>
+
+                <!-- Nút hành động Tab 4 -->
+                <div class="flex flex-wrap justify-between items-center pt-3 gap-3 border-t border-emerald-100">
+                    <button type="button" onclick="resetTab4()" class="bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                        🔄 Làm Lại Bài 4
+                    </button>
+                    <div class="flex gap-2.5">
+                        <button type="button" onclick="checkTab4()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                            Kiểm Tra & Gợi Ý Mở Rộng ✓
+                        </button>
+                        <button type="button" onclick="switchTab(5)" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold py-2 px-5 rounded-xl shadow cursor-pointer">
+                            Sang Bài 5 ➔
+                        </button>
+                    </div>
+                </div>
+
+                <div id="t4-explanation-panel" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                    <div id="t4-result-banner" class="font-extrabold text-center p-2.5 rounded-xl"></div>
+                    <div id="t4-explanations-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 5: BÀI 5 - WORK IN GROUPS: SHORT TALK BUILDER ==================== -->
+            <section id="tab-section-5" class="hidden space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full">Bài 5 • Work in groups</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Give a short talk about preserving family traditions.</h2>
+                    <p class="text-emerald-700 font-medium">(Chọn chủ đề thuyết trình, hoàn thiện bài nói ngắn và luyện phát âm toàn bài)</p>
+                </div>
+
+                <!-- Phần mở đầu gợi ý trong sách giáo khoa trang 46 -->
+                <div class="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-amber-950">🎂 Gợi ý mở đầu trong sách (Celebrating family members' birthdays):</span>
+                            <button type="button" onclick="speakText('We celebrate each family member\'s birthday every year. When someone\'s birthday is coming, all of us happily prepare for it.')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-0.5 rounded-lg cursor-pointer">
+                                🔊 Nghe
+                            </button>
+                        </div>
+                        <p class="text-gray-900 italic">
+                            "We celebrate each family member's birthday every year. When someone's birthday is coming, all of us happily prepare for it. ..."
+                        </p>
+                        <p class="text-emerald-900">
+                            🇻🇳 "Chúng tôi tổ chức sinh nhật cho từng thành viên trong gia đình hằng năm. Khi sắp đến sinh nhật của ai đó, tất cả chúng tôi đều vui vẻ chuẩn bị cho ngày đó. ..."
+                        </p>
+                    </div>
+                    <!-- Minh họa SVG bữa tiệc sinh nhật gia đình -->
+                    <div class="shrink-0 bg-white p-2.5 rounded-2xl border border-amber-300 shadow-sm text-center">
+                        <svg width="86" height="68" viewBox="0 0 100 80" class="mx-auto">
+                            <rect x="20" y="42" width="60" height="26" rx="6" fill="#fbcfe8" stroke="#db2777" stroke-width="2.5"/>
+                            <path d="M20 52 Q30 58 40 52 T60 52 T80 52" fill="none" stroke="#be185d" stroke-width="2.5"/>
+                            <rect x="34" y="26" width="5" height="16" rx="2" fill="#60a5fa"/>
+                            <rect x="48" y="24" width="5" height="18" rx="2" fill="#34d399"/>
+                            <rect x="62" y="26" width="5" height="16" rx="2" fill="#fbbf24"/>
+                            <circle cx="36.5" cy="21" r="3.5" fill="#f97316"/>
+                            <circle cx="50.5" cy="19" r="3.5" fill="#f97316"/>
+                            <circle cx="64.5" cy="21" r="3.5" fill="#f97316"/>
+                        </svg>
+                        <span class="font-bold text-amber-900 block mt-1">Family Birthday</span>
+                    </div>
+                </div>
+
+                <!-- Bộ chọn 3 chủ đề thuyết trình mẫu -->
+                <div class="flex flex-wrap gap-2 justify-center">
+                    <button type="button" id="topic-btn-0" onclick="selectTalkTopic(0)" class="py-2 px-4 rounded-xl font-bold bg-emerald-700 text-white shadow cursor-pointer">
+                        🎂 Chủ đề 1: Family Members' Birthdays
+                    </button>
+                    <button type="button" id="topic-btn-1" onclick="selectTalkTopic(1)" class="py-2 px-4 rounded-xl font-bold bg-white text-emerald-900 border border-emerald-300 hover:bg-emerald-50 cursor-pointer">
+                        🕯️ Chủ đề 2: Death Anniversaries
+                    </button>
+                    <button type="button" id="topic-btn-2" onclick="selectTalkTopic(2)" class="py-2 px-4 rounded-xl font-bold bg-white text-emerald-900 border border-emerald-300 hover:bg-emerald-50 cursor-pointer">
+                        🌸 Chủ đề 3: Celebrating Tet Holiday
+                    </button>
+                </div>
+
+                <!-- Khu vực Short Talk Builder (Điền từ hoàn thiện bài nói) -->
+                <div id="t5-builder-box" class="bg-white border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-4"></div>
+
+                <!-- Nút hành động Tab 5 -->
+                <div class="flex flex-wrap justify-between items-center pt-3 gap-3 border-t border-emerald-100">
+                    <button type="button" onclick="resetTab5()" class="bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                        🔄 Làm Lại Bài Nói
+                    </button>
+                    <button type="button" onclick="checkTab5()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                        Kiểm Tra & Nghe Toàn Bài Thuyết Trình ✓
+                    </button>
+                </div>
+
+                <!-- Bảng bài nói hoàn chỉnh & giải thích từ vựng hay -->
+                <div id="t5-explanation-panel" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                    <div id="t5-result-banner" class="font-extrabold text-center p-2.5 rounded-xl"></div>
+                    <div id="t5-explanations-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center py-3 text-emerald-900 bg-emerald-100/85 font-semibold z-10 border-t border-emerald-200">
+        Tiếng Anh 9 Global Success • Unit 4: Remembering the Past (Communication - Trang 45 & 46) ❄️🏮
+    </footer>
+
+    <script>
+        /* ==================== DỮ LIỆU TAB 1: MINI-GAME THANKING & RESPONDING ==================== */
+        const t1Quizzes = [
+            {
+                id: 1,
+                prompt: "Kate: “Thank you very much for showing us around Angkor Wat.” — Guide: “________”",
+                options: ["You're welcome.", "I'm sorry to hear that.", "Congratulations!", "Never mind."],
+                answer: "You're welcome.",
+                explanation: "Khi ai đó nói lời cảm ơn trang trọng (<i>Thank you very much for...</i>), cách đáp lại lịch sự và phổ biến nhất là <b>You're welcome.</b> (Không có gì đâu)."
+            },
+            {
+                id: 2,
+                prompt: "Alice: “Thanks a lot for telling us about life in the countryside.” — Mi: “________”",
+                options: ["No problem.", "Good luck!", "Yes, please.", "That's a good idea."],
+                answer: "No problem.",
+                explanation: "Giữa bạn bè thân thiết (Alice và Mi), khi bạn nói <i>Thanks a lot for...</i>, ta dùng <b>No problem.</b> (Không sao đâu / Không có gì mà) để đáp lại thân mật."
+            },
+            {
+                id: 3,
+                prompt: "Nam: “Thank you for ________ me your traditional cookbook.”",
+                options: ["lending", "lend", "to lend", "lent"],
+                answer: "lending",
+                explanation: "Sau giới từ <b>for</b> trong cấu trúc <i>Thank you for + V-ing</i>, động từ phải chia ở dạng danh động từ (V-ing) ➔ chọn <b>lending</b>."
+            },
+            {
+                id: 4,
+                prompt: "Student: “I'm really grateful to you for helping me prepare my presentation.” — Teacher: “________”",
+                options: ["My pleasure.", "No, thanks.", "You're right.", "See you later."],
+                answer: "My pleasure.",
+                explanation: "Khi giáo viên đáp lại lời cảm ơn chân thành của học sinh, <b>My pleasure.</b> (Đó là niềm vinh hạnh của thầy/cô) mang sắc thái rất ấm áp và lịch sự."
+            },
+            {
+                id: 5,
+                prompt: "Lan: “________ a lot for inviting me to your family's Mid-Autumn party!”",
+                options: ["Thanks", "Thank", "Thanking", "Thanked"],
+                answer: "Thanks",
+                explanation: "Cấu trúc cố định: <b>Thanks a lot for + V-ing</b> (viết tắt của <i>Thank you very much for...</i>, lưu ý có chữ <b>s</b> ở cuối từ <i>Thanks</i>)."
+            }
+        ];
+
+        /* ==================== DỮ LIỆU TAB 2: BÀI 2 (2 TÌNH HUỐNG HỘI THOẠI) ==================== */
+        const t2Situations = [
+            {
+                id: 1,
+                title: "Tình huống 1: Cảm ơn trưởng làng dẫn đi tham quan xưởng thủ công",
+                desc: "You thank the village head for showing you around the craft workshop.",
+                lines: [
+                    { speaker: "You", text: "Thank you very much for showing us around the craft workshop, Mr. Minh." },
+                    { speaker: "Village head", text: "You're welcome. I'm glad you enjoyed learning about our traditional crafts." },
+                    { speaker: "You", text: "Everything here is so fascinating. Thanks again for your time!" }
+                ],
+                vi: "Bạn: Cảm ơn bác rất nhiều vì đã dẫn chúng cháu đi tham quan xưởng thủ công ạ, bác Minh. — Trưởng làng: Không có gì đâu. Bác rất vui vì các cháu thích tìm hiểu về nghề thủ công truyền thống của làng. — Bạn: Mọi thứ ở đây thật cuốn hút. Một lần nữa cháu cảm ơn bác đã dành thời gian ạ!"
+            },
+            {
+                id: 2,
+                title: "Tình huống 2: Cảm ơn bạn đã cho mượn một cuốn sách hay",
+                desc: "You thank your friend for lending you an interesting book.",
+                lines: [
+                    { speaker: "You", text: "Hey Lan, thanks a lot for lending me this interesting book about Vietnamese history." },
+                    { speaker: "Friend", text: "No problem! Did you finish reading it?" },
+                    { speaker: "You", text: "Yes, I did. It helped me a lot with my school project!" }
+                ],
+                vi: "Bạn: Này Lan, cảm ơn cậu rất nhiều vì đã cho mình mượn cuốn sách thú vị này về lịch sử Việt Nam nhé. — Bạn của bạn: Không có gì mà! Cậu đọc xong cuốn đó rồi à? — Bạn: Ừ, mình đọc xong rồi. Nó giúp ích cho dự án trên lớp của mình nhiều lắm!"
+            }
+        ];
+
+        /* ==================== DỮ LIỆU TAB 3: BÀI 3 (BẢNG 3 CỘT TRANG 46) ==================== */
+        const t3PassageText = "Most of Vietnamese families have customs and traditions that they have observed for many generations. Firstly, they worship their ancestors, and they celebrate their death anniversaries every year. That's the way they show their gratitude to their ancestors and teach their young children about traditions. Secondly, they take part in many national and regional festivals, for example the Mid-Autumn Festival and the New Harvest Festival. Thirdly, they celebrate many holidays during the year such as Tet and National Day. In this way, they keep their traditions alive and pass them down to the next generation.";
+
+        const t3WordBankItems = ["death", "Mid-Autumn", "New Harvest", "Tet", "National Day", "Hung Kings'", "Birthday"];
+
+        const t3SlotsData = [
+            {
+                id: 1,
+                column: "Anniversaries",
+                labelBefore: "",
+                labelAfter: "anniversaries",
+                answer: "death",
+                evidenceEn: "Firstly, they worship their ancestors, and they celebrate their death anniversaries every year.",
+                explanation: "Trong đoạn văn có câu: <i>“...they celebrate their <b>death</b> anniversaries every year.”</i> (họ tổ chức ngày giỗ hằng năm) ➔ ô (1) điền <b>death</b>."
+            },
+            {
+                id: 2,
+                column: "Festivals",
+                labelBefore: "",
+                labelAfter: "Festival",
+                answer: "Mid-Autumn",
+                evidenceEn: "...for example the Mid-Autumn Festival and the New Harvest Festival.",
+                explanation: "Trong đoạn văn liệt kê 2 lễ hội tiêu biểu: <i>“the <b>Mid-Autumn</b> Festival and the New Harvest Festival”</i> ➔ ô (2) điền <b>Mid-Autumn</b> (Tết Trung Thu)."
+            },
+            {
+                id: 3,
+                column: "Festivals",
+                labelBefore: "",
+                labelAfter: "Festival",
+                answer: "New Harvest",
+                evidenceEn: "...for example the Mid-Autumn Festival and the New Harvest Festival.",
+                explanation: "Lễ hội thứ hai được nhắc tới ngay sau Tết Trung Thu là <i>“the <b>New Harvest</b> Festival”</i> (Lễ hội Mùa gặt Mới) ➔ ô (3) điền <b>New Harvest</b>."
+            },
+            {
+                id: 4,
+                column: "Holidays",
+                labelBefore: "",
+                labelAfter: "",
+                answer: "Tet",
+                evidenceEn: "Thirdly, they celebrate many holidays during the year such as Tet and National Day.",
+                explanation: "Câu thứ 4 nêu rõ hai ngày lễ lớn trong năm: <i>“such as <b>Tet</b> and National Day”</i> ➔ ô (4) điền <b>Tet</b> (Tết Nguyên Đán)."
+            },
+            {
+                id: 5,
+                column: "Holidays",
+                labelBefore: "",
+                labelAfter: "",
+                answer: "National Day",
+                evidenceEn: "Thirdly, they celebrate many holidays during the year such as Tet and National Day.",
+                explanation: "Ngày lễ lớn thứ hai trong cột Holidays là <b>National Day</b> (Ngày Quốc Khánh 2/9) ➔ ô (5) điền <b>National Day</b>."
+            }
+        ];
+
+        /* ==================== DỮ LIỆU TAB 4: BÀI 4 (HỎI & ĐÁP THEO CẶP) ==================== */
+        const t4PairsData = [
+            {
+                id: 1,
+                question: "What anniversaries does your family celebrate every year?",
+                answer: "We celebrate our ancestors' death anniversaries and our grandparents' wedding anniversary.",
+                viQ: "Gia đình bạn tổ chức những ngày kỷ niệm/ngày giỗ nào hằng năm?",
+                viA: "Gia đình mình tổ chức ngày giỗ tổ tiên và lễ kỷ niệm ngày cưới của ông bà.",
+                tip: "Dùng cấu trúc: <b>We celebrate + [tên ngày kỷ niệm/ngày giỗ]</b>."
+            },
+            {
+                id: 2,
+                question: "What holidays do you and your family often celebrate?",
+                answer: "We celebrate Tet and National Day together with a big family reunion meal.",
+                viQ: "Bạn và gia đình thường mừng những ngày lễ nào?",
+                viA: "Chúng mình mừng Tết Nguyên Đán và Ngày Quốc Khánh cùng nhau với một bữa cơm sum họp gia đình thịnh soạn.",
+                tip: "Có thể kết hợp thêm hoạt động: <i>with a big family reunion meal</i> (với bữa cơm sum họp gia đình)."
+            },
+            {
+                id: 3,
+                question: "How does your family show gratitude to your ancestors?",
+                answer: "We clean the ancestral altar, prepare traditional dishes, and burn incense on special days.",
+                viQ: "Gia đình bạn bày tỏ lòng biết ơn với tổ tiên bằng cách nào?",
+                viA: "Chúng mình lau dọn bàn thờ tổ tiên, chuẩn bị các món ăn truyền thống và thắp hương vào những dịp đặc biệt.",
+                tip: "Từ vựng hay: <b>ancestral altar</b> (bàn thờ tổ tiên), <b>burn incense</b> (thắp hương)."
+            },
+            {
+                id: 4,
+                question: "What do you do to keep your family traditions alive?",
+                answer: "We celebrate each family member's birthday and have dinner together every evening.",
+                viQ: "Gia đình bạn làm gì để giữ cho truyền thống gia đình luôn sống mãi?",
+                viA: "Chúng mình tổ chức sinh nhật cho từng thành viên và ăn tối cùng nhau mỗi buổi tối.",
+                tip: "Gợi ý trực tiếp cho Bài 5: nói về thói quen sinh hoạt gắn kết các thành viên trong nhà."
+            }
+        ];
+
+        /* ==================== DỮ LIỆU TAB 5: BÀI 5 (SHORT TALK BUILDER - 3 CHỦ ĐỀ) ==================== */
+        const t5Topics = [
+            {
+                title: "Chủ đề 1: Celebrating family members' birthdays (Gợi ý trong sách)",
+                wordBank: ["happily", "cake", "wishes", "gratitude", "closer"],
+                parts: [
+                    "We celebrate each family member's birthday every year. When someone's birthday is coming, all of us",
+                    { blankId: 1, answer: "happily" },
+                    "prepare for it. My mum usually bakes a delicious birthday",
+                    { blankId: 2, answer: "cake" },
+                    ", and we decorate the living room with balloons. In the evening, we gather around, sing the birthday song, and give warm",
+                    { blankId: 3, answer: "wishes" },
+                    "and small gifts to that person. This simple tradition brings our family members",
+                    { blankId: 4, answer: "closer" },
+                    "together and creates wonderful memories."
+                ],
+                fullEn: "We celebrate each family member's birthday every year. When someone's birthday is coming, all of us happily prepare for it. My mum usually bakes a delicious birthday cake, and we decorate the living room with balloons. In the evening, we gather around, sing the birthday song, and give warm wishes and small gifts to that person. This simple tradition brings our family members closer together and creates wonderful memories.",
+                fullVi: "Chúng tôi tổ chức sinh nhật cho từng thành viên trong gia đình hằng năm. Khi sắp đến sinh nhật của ai đó, tất cả chúng tôi đều vui vẻ chuẩn bị cho ngày này. Mẹ tôi thường nướng một chiếc bánh sinh nhật thật ngon, còn chúng tôi trang trí phòng khách bằng bóng bay. Vào buổi tối, cả nhà quây quần bên nhau, hát bài chúc mừng sinh nhật và gửi những lời chúc ấm áp cùng những món quà nhỏ tới người đó. Truyền thống giản dị này gắn kết các thành viên trong gia đình gần nhau hơn và tạo nên những kỷ niệm tuyệt vời.",
+                vocabNotes: [
+                    "<b>happily (adv):</b> một cách vui vẻ, hạnh phúc (bổ nghĩa cho động từ <i>prepare</i>).",
+                    "<b>warm wishes (n):</b> những lời chúc ấm áp, chân thành.",
+                    "<b>bring family members closer together:</b> gắn kết các thành viên gia đình lại gần nhau hơn."
+                ]
+            },
+            {
+                title: "Chủ đề 2: Celebrating ancestors' death anniversaries (Tổ chức ngày giỗ)",
+                wordBank: ["ancestors", "gratitude", "traditional", "generations", "relatives"],
+                parts: [
+                    "One important tradition in my family is celebrating our",
+                    { blankId: 1, answer: "ancestors" },
+                    "' death anniversaries every year. On these days, all our",
+                    { blankId: 2, answer: "relatives" },
+                    "come back home to gather together. My parents and grandparents prepare",
+                    { blankId: 3, answer: "traditional" },
+                    "dishes such as boiled chicken, sticky rice, and spring rolls. Through this custom, we show our deep",
+                    { blankId: 4, answer: "gratitude" },
+                    "to our roots and pass family values down to younger generations."
+                ],
+                fullEn: "One important tradition in my family is celebrating our ancestors' death anniversaries every year. On these days, all our relatives come back home to gather together. My parents and grandparents prepare traditional dishes such as boiled chicken, sticky rice, and spring rolls. Through this custom, we show our deep gratitude to our roots and pass family values down to younger generations.",
+                fullVi: "Một truyền thống quan trọng trong gia đình tôi là tổ chức ngày giỗ tổ tiên hằng năm. Vào những ngày này, tất cả họ hàng của chúng tôi đều trở về nhà sum họp. Bố mẹ và ông bà tôi chuẩn bị các món ăn truyền thống như gà luộc, xôi và nem rán. Thông qua phong tục này, chúng tôi bày tỏ lòng biết ơn sâu sắc đối với cội nguồn và truyền lại các giá trị gia đình cho thế hệ trẻ.",
+                vocabNotes: [
+                    "<b>ancestors' death anniversaries:</b> ngày giỗ của tổ tiên.",
+                    "<b>show deep gratitude to our roots:</b> bày tỏ lòng biết ơn sâu sắc đối với cội nguồn.",
+                    "<b>pass family values down to younger generations:</b> truyền lại các giá trị gia đình cho thế hệ trẻ."
+                ]
+            },
+            {
+                title: "Chủ đề 3: Celebrating Tet holiday (Đón Tết cổ truyền)",
+                wordBank: ["clean", "lucky", "reunion", "alive", "visit"],
+                parts: [
+                    "Tet is the most meaningful holiday that my family celebrates every year. Before Tet, we",
+                    { blankId: 1, answer: "clean" },
+                    "and decorate our house with peach blossoms and kumquat trees. On New Year's Eve, we enjoy a big",
+                    { blankId: 2, answer: "reunion" },
+                    "dinner together. During the first days of Tet, we",
+                    { blankId: 3, answer: "visit" },
+                    "our grandparents and children receive",
+                    { blankId: 4, answer: "lucky" },
+                    "money in red envelopes. This helps keep our national traditions alive."
+                ],
+                fullEn: "Tet is the most meaningful holiday that my family celebrates every year. Before Tet, we clean and decorate our house with peach blossoms and kumquat trees. On New Year's Eve, we enjoy a big reunion dinner together. During the first days of Tet, we visit our grandparents and children receive lucky money in red envelopes. This helps keep our national traditions alive.",
+                fullVi: "Tết là ngày lễ ý nghĩa nhất mà gia đình tôi tổ chức hằng năm. Trước Tết, chúng tôi dọn dẹp và trang trí nhà cửa bằng hoa đào và cây quất. Vào đêm Giao thừa, cả nhà cùng thưởng thức bữa cơm sum họp thịnh soạn. Trong những ngày đầu năm mới, chúng tôi đi thăm ông bà và trẻ em nhận được tiền lì xì trong những phong bao đỏ. Điều này giúp giữ cho truyền thống dân tộc luôn sống mãi.",
+                vocabNotes: [
+                    "<b>peach blossoms and kumquat trees:</b> hoa đào và cây quất.",
+                    "<b>reunion dinner:</b> bữa cơm sum họp đoàn viên.",
+                    "<b>keep our national traditions alive:</b> giữ cho truyền thống dân tộc luôn sống mãi."
+                ]
+            }
+        ];
+
+        /* ==================== BIẾN TRẠNG THÁI ỨNG DỤNG ==================== */
+        let activeTab = 1;
+
+        // Tab 1 state
+        let t1Answers = {};
+        let t1Score = 0;
+
+        // Tab 2 state
+        let t2Orders = { 1: [], 2: [] };
+        let t2Checked = false;
+        let t2Score = 0;
+
+        // Tab 3 state
+        let t3BankList = [];
+        let t3Placements = {};
+        let t3SelectedWord = null;
+        let t3Checked = false;
+        let t3Score = 0;
+
+        // Tab 4 state
+        let t4BankList = [];
+        let t4Placements = {};
+        let t4SelectedAnswer = null;
+        let t4Checked = false;
+        let t4Score = 0;
+
+        // Tab 5 state
+        let t5CurrentTopic = 0;
+        let t5Placements = {};
+        let t5SelectedWord = null;
+        let t5Checked = false;
+        let t5Score = 0;
+
+        /* ==================== TIỆN ÍCH CHUNG: XÁO TRỘN, ÂM THANH, PHÁT ÂM ==================== */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(type) {
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'incorrect') {
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.35);
+            } else if (type === 'click') {
+                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            }
+        }
+
+        function speakText(text, pitch = 1.0) {
+            initAudio();
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            utterance.pitch = pitch;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function playDialogAudio(num) {
+            initAudio();
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const lines = num === 1
+                ? [
+                    { text: "Thank you very much for showing us around Angkor Wat.", pitch: 1.15 },
+                    { text: "You're welcome.", pitch: 0.85 }
+                  ]
+                : [
+                    { text: "Thanks a lot for telling us about life in the countryside.", pitch: 1.15 },
+                    { text: "No problem.", pitch: 1.05 }
+                  ];
+
+            let idx = 0;
+            function nextLine() {
+                if (idx >= lines.length) return;
+                const u = new SpeechSynthesisUtterance(lines[idx].text);
+                u.lang = 'en-US';
+                u.rate = 0.9;
+                u.pitch = lines[idx].pitch;
+                u.onend = () => {
+                    idx++;
+                    nextLine();
+                };
+                window.speechSynthesis.speak(u);
+            }
+            nextLine();
+        }
+
+        /* ==================== HIỆU ỨNG TUYẾT RƠI & PHÁO HOA ==================== */
+        function initSnow() {
+            const container = document.getElementById('snow-container');
+            container.innerHTML = '';
+            for (let i = 0; i < 24; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                const size = Math.random() * 5 + 3;
+                flake.style.width = `${size}px`;
+                flake.style.height = `${size}px`;
+                flake.style.left = `${Math.random() * 100}vw`;
+                flake.style.animationDuration = `${Math.random() * 6 + 6}s`;
+                flake.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(flake);
+            }
+        }
+
+        function triggerVictory() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6'];
+            const cx = canvas.width * (0.3 + Math.random() * 0.4);
+            const cy = canvas.height * (0.2 + Math.random() * 0.3);
+
+            for (let i = 0; i < 60; i++) {
+                const angle = (Math.PI * 2 * i) / 60;
+                const speed = Math.random() * 5 + 2;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                particles.forEach(p => {
+                    if (p.alpha > 0.02) {
+                        active = true;
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.1;
+                        p.alpha *= 0.95;
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+                if (active) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        /* ==================== CHUYỂN TAB & CẬP NHẬT HEADER ==================== */
+        function switchTab(tabId) {
+            playSound('click');
+            activeTab = tabId;
+
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`tab-btn-${i}`);
+                const sec = document.getElementById(`tab-section-${i}`);
+                const baseCol = i === 5 ? "col-span-2 sm:col-span-1 " : "";
+                if (i === tabId) {
+                    btn.className = `${baseCol}py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-emerald-700 text-white shadow`;
+                    sec.classList.remove('hidden');
+                } else {
+                    btn.className = `${baseCol}py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200`;
+                    sec.classList.add('hidden');
+                }
+            }
+            updateHeaderStats();
+        }
+
+        function updateHeaderStats() {
+            const badge = document.getElementById('progress-badge');
+            if (activeTab === 1) {
+                badge.innerText = `Tab 1: ${Object.keys(t1Answers).length} / 5 câu`;
+            } else if (activeTab === 2) {
+                const done = (t2Orders[1].length === 3 ? 1 : 0) + (t2Orders[2].length === 3 ? 1 : 0);
+                badge.innerText = `Tab 2: ${done} / 2 hội thoại`;
+            } else if (activeTab === 3) {
+                badge.innerText = `Tab 3: ${Object.keys(t3Placements).length} / 5 ô trống`;
+            } else if (activeTab === 4) {
+                badge.innerText = `Tab 4: ${Object.keys(t4Placements).length} / 4 cặp`;
+            } else {
+                badge.innerText = `Tab 5: ${Object.keys(t5Placements).length} / 4 chỗ trống`;
+            }
+            document.getElementById('score-display').innerText = t1Score + t2Score + t3Score + t4Score + t5Score;
+        }
+
+        /* ==================== TAB 1: MINI-GAME EVERYDAY ENGLISH ==================== */
+        function renderTab1() {
+            const list = document.getElementById('t1-quiz-list');
+            list.innerHTML = '';
+
+            t1Quizzes.forEach(q => {
+                const chosen = t1Answers[q.id];
+                const card = document.createElement('div');
+                card.className = "p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-2.5";
+
+                const top = document.createElement('div');
+                top.className = "flex justify-between items-start gap-2";
+                top.innerHTML = `
+                    <p class="font-bold text-gray-900"><span class="text-emerald-800 mr-1">${q.id}.</span> ${q.prompt}</p>
+                    <button type="button" onclick="speakText('${q.prompt.replace(/________/g, q.answer).replace(/"/g, '')}')" class="bg-amber-200 hover:bg-amber-300 px-2.5 py-0.5 rounded-lg font-bold shrink-0 cursor-pointer">🔊</button>
+                `;
+                card.appendChild(top);
+
+                const optsGrid = document.createElement('div');
+                optsGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
+
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = "button";
+                    let cls = "text-left py-2 px-3.5 rounded-xl border font-semibold transition cursor-pointer ";
+                    if (!chosen) {
+                        cls += "bg-white border-emerald-300 hover:bg-emerald-100 text-gray-800";
+                    } else if (opt === q.answer) {
+                        cls += "bg-emerald-600 border-emerald-700 text-white font-bold";
+                    } else if (opt === chosen) {
+                        cls += "bg-red-100 border-red-400 text-red-900 font-bold";
+                    } else {
+                        cls += "bg-white/60 border-gray-200 text-gray-500";
+                    }
+                    btn.className = cls;
+                    btn.innerText = opt;
+
+                    btn.onclick = () => {
+                        if (chosen) {
+                            speakText(opt);
+                            return;
+                        }
+                        t1Answers[q.id] = opt;
+                        if (opt === q.answer) {
+                            playSound('correct');
+                            t1Score += 10;
+                            if (Object.keys(t1Answers).length === 5 && t1Score === 50) triggerVictory();
+                        } else {
+                            playSound('incorrect');
+                        }
+                        speakText(opt);
+                        renderTab1();
+                    };
+                    optsGrid.appendChild(btn);
+                });
+                card.appendChild(optsGrid);
+
+                if (chosen) {
+                    const exp = document.createElement('div');
+                    const isOk = chosen === q.answer;
+                    exp.className = `p-3 rounded-xl border ${isOk ? 'bg-emerald-100/80 border-emerald-400 text-emerald-950' : 'bg-amber-100/80 border-amber-400 text-amber-950'}`;
+                    exp.innerHTML = `<b>${isOk ? '✓ Chính xác!' : `✗ Chưa đúng (Đáp án: ${q.answer})`}</b> — ${q.explanation}`;
+                    card.appendChild(exp);
+                }
+
+                list.appendChild(card);
+            });
+
+            updateHeaderStats();
+        }
+
+        function resetTab1() {
+            playSound('click');
+            t1Answers = {};
+            t1Score = 0;
+            renderTab1();
+        }
+
+        /* ==================== TAB 2: BÀI 2 (SẮP XẾP 2 HỘI THOẠI TÌNH HUỐNG) ==================== */
+        let t2ShuffledPools = { 1: [], 2: [] };
+
+        function initTab2Data() {
+            t2Orders = { 1: [], 2: [] };
+            t2Checked = false;
+            t2Score = 0;
+            t2ShuffledPools = {
+                1: shuffleArray(t2Situations[0].lines.map((l, idx) => ({ ...l, origIdx: idx }))),
+                2: shuffleArray(t2Situations[1].lines.map((l, idx) => ({ ...l, origIdx: idx })))
+            };
+        }
+
+        function renderTab2() {
+            const container = document.getElementById('t2-situations-container');
+            container.innerHTML = '';
+
+            t2Situations.forEach(sit => {
+                const sId = sit.id;
+                const chosenIndices = new Set(t2Orders[sId]);
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border-2 border-emerald-200 p-4 space-y-3 shadow-sm flex flex-col justify-between";
+
+                const header = document.createElement('div');
+                header.className = "space-y-1 border-b border-emerald-100 pb-2";
+                header.innerHTML = `
+                    <span class="bg-emerald-700 text-white font-bold px-2.5 py-0.5 rounded-lg">Tình huống ${sId}</span>
+                    <h3 class="font-extrabold text-emerald-950 pt-1">${sit.title}</h3>
+                    <p class="text-gray-600 italic">${sit.desc}</p>
+                `;
+                card.appendChild(header);
+
+                // Các lượt thoại đã xếp
+                const slotBox = document.createElement('div');
+                slotBox.className = "space-y-2 min-h-[140px] bg-emerald-50/60 p-3 rounded-xl border border-emerald-200";
+                slotBox.innerHTML = `<div class="font-bold text-emerald-900">📋 Thứ tự hội thoại của bạn (bấm vào câu đã chọn để gỡ):</div>`;
+
+                for (let step = 0; step < 3; step++) {
+                    const placedOrigIdx = t2Orders[sId][step];
+                    const row = document.createElement('div');
+                    if (placedOrigIdx !== undefined) {
+                        const lineObj = sit.lines[placedOrigIdx];
+                        let cls = "p-2.5 rounded-xl border font-semibold cursor-pointer transition ";
+                        if (t2Checked) {
+                            cls += (placedOrigIdx === step)
+                                ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                                : "bg-red-100 border-red-400 text-red-900";
+                        } else {
+                            cls += "bg-white border-emerald-400 hover:bg-amber-50 text-gray-900";
+                        }
+                        row.className = cls;
+                        row.innerHTML = `<span class="font-extrabold text-emerald-700">Lượt ${step + 1} (${lineObj.speaker}):</span> ${lineObj.text}`;
+                        row.onclick = () => {
+                            if (t2Checked) {
+                                speakText(lineObj.text);
+                                return;
+                            }
+                            playSound('click');
+                            t2Orders[sId].splice(step, 1);
+                            renderTab2();
+                        };
+                    } else {
+                        row.className = "p-2.5 rounded-xl border-2 border-dashed border-emerald-300 text-emerald-600 font-medium text-center";
+                        row.innerText = `Lượt ${step + 1}: Chạm chọn câu thoại bên dưới...`;
+                    }
+                    slotBox.appendChild(row);
+                }
+                card.appendChild(slotBox);
+
+                // Kho câu thoại chưa chọn
+                const poolBox = document.createElement('div');
+                poolBox.className = "space-y-1.5";
+                t2ShuffledPools[sId].forEach(item => {
+                    if (chosenIndices.has(item.origIdx)) return;
+                    const btn = document.createElement('div');
+                    btn.className = "p-2.5 rounded-xl border border-amber-300 bg-amber-50/90 hover:bg-amber-100 cursor-pointer flex justify-between items-center gap-2 transition";
+                    btn.innerHTML = `
+                        <span><b>${item.speaker}:</b> ${item.text}</span>
+                        <button type="button" onclick="event.stopPropagation(); speakText('${item.text.replace(/'/g, "\\'")}')" class="bg-white border border-amber-300 px-2 rounded-lg shrink-0 cursor-pointer">🔊</button>
+                    `;
+                    btn.onclick = () => {
+                        if (t2Checked) return;
+                        playSound('click');
+                        speakText(item.text);
+                        t2Orders[sId].push(item.origIdx);
+                        renderTab2();
+                    };
+                    poolBox.appendChild(btn);
+                });
+                card.appendChild(poolBox);
+
+                container.appendChild(card);
+            });
+
+            updateHeaderStats();
+        }
+
+        function checkTab2() {
+            if (t2Orders[1].length < 3 || t2Orders[2].length < 3) {
+                playSound('incorrect');
+                return;
+            }
+            t2Checked = true;
+            let correctLines = 0;
+            [1, 2].forEach(sId => {
+                t2Orders[sId].forEach((origIdx, idx) => {
+                    if (origIdx === idx) correctLines++;
+                });
+            });
+            t2Score = correctLines * 5;
+            renderTab2();
+
+            const panel = document.getElementById('t2-explanation-panel');
+            const banner = document.getElementById('t2-result-banner');
+            const list = document.getElementById('t2-explanations-list');
+            panel.classList.remove('hidden');
+
+            if (correctLines === 6) {
+                playSound('correct');
+                triggerVictory();
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500";
+                banner.innerText = `🎉 Xuất sắc! Bạn sắp xếp chính xác cả 2 đoạn hội thoại (+${t2Score} điểm)!`;
+            } else {
+                playSound('incorrect');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `📊 Đúng ${correctLines} / 6 lượt thoại (+${t2Score} điểm). Xem hội thoại chuẩn bên dưới!`;
+            }
+
+            list.innerHTML = t2Situations.map(sit => `
+                <div class="p-3.5 rounded-xl bg-white border border-amber-300 space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <span class="font-extrabold text-emerald-950">${sit.title}</span>
+                        <button type="button" onclick="speakText('${sit.lines.map(l => l.text).join(' ').replace(/'/g, "\\'")}')" class="bg-amber-300 hover:bg-amber-400 px-3 py-0.5 rounded-lg font-bold cursor-pointer">🔊 Nghe cả đoạn</button>
+                    </div>
+                    ${sit.lines.map(l => `<p class="text-gray-900"><b>${l.speaker}:</b> ${l.text}</p>`).join('')}
+                    <p class="text-emerald-900 italic border-t border-amber-200 pt-1">🇻🇳 ${sit.vi}</p>
+                </div>
+            `).join('');
+        }
+
+        function resetTab2() {
+            playSound('click');
+            initTab2Data();
+            document.getElementById('t2-explanation-panel').classList.add('hidden');
+            renderTab2();
+        }
+
+        /* ==================== TAB 3: BÀI 3 (BẢNG 3 CỘT TRANG 46) ==================== */
+        function initTab3Data() {
+            t3BankList = shuffleArray(t3WordBankItems);
+            t3Placements = {};
+            t3SelectedWord = null;
+            t3Checked = false;
+            t3Score = 0;
+        }
+
+        function speakPassage() {
+            speakText(t3PassageText, 1.0);
+        }
+
+        function togglePassageVi() {
+            playSound('click');
+            document.getElementById('t3-passage-vi').classList.toggle('hidden');
+        }
+
+        function renderTab3() {
+            const bank = document.getElementById('t3-word-bank');
+            bank.innerHTML = '';
+
+            const usedWords = new Set(Object.values(t3Placements));
+
+            t3BankList.forEach(word => {
+                if (usedWords.has(word)) return;
+
+                const isSelected = t3SelectedWord === word;
+                const chip = document.createElement('div');
+                chip.draggable = !t3Checked;
+                chip.className = isSelected
+                    ? "drag-chip py-2 px-4 rounded-xl border-2 border-amber-500 bg-amber-200 ring-2 ring-amber-300 font-extrabold text-emerald-950 flex items-center gap-2 shadow-sm"
+                    : "drag-chip py-2 px-4 rounded-xl border-2 border-emerald-400 bg-white hover:bg-emerald-50 font-bold text-gray-900 flex items-center gap-2 shadow-sm";
+
+                chip.ondragstart = (e) => {
+                    if (t3Checked) return;
+                    chip.classList.add('dragging');
+                    t3SelectedWord = word;
+                    e.dataTransfer.setData('text/plain', word);
+                };
+                chip.ondragend = () => chip.classList.remove('dragging');
+
+                chip.onclick = () => {
+                    playSound('click');
+                    speakText(word);
+                    if (t3Checked) return;
+                    t3SelectedWord = (t3SelectedWord === word) ? null : word;
+                    document.getElementById('t3-hint-bar').innerHTML = t3SelectedWord
+                        ? `🎯 Đang chọn: <b>${word}</b> — Kéo hoặc chạm vào ô trống (1)–(5) trong bảng!`
+                        : `💡 Kéo thả thẻ từ hoặc bấm chọn từ rồi chạm vào ô trống (1)–(5)`;
+                    renderTab3();
+                };
+
+                chip.innerHTML = `
+                    <span>${word}</span>
+                    <button type="button" onclick="event.stopPropagation(); speakText('${word.replace(/'/g, "\\'")}')" class="bg-amber-200 hover:bg-amber-300 px-2 rounded-lg cursor-pointer">🔊</button>
+                `;
+                bank.appendChild(chip);
+            });
+
+            // Cập nhật 5 ô trống trong bảng 3 cột
+            t3SlotsData.forEach(slot => {
+                const el = document.getElementById(`t3-slot-${slot.id}`);
+                const placed = t3Placements[slot.id];
+
+                let cls = "drop-zone min-w-[135px]";
+                let label = placed ? placed : "_________";
+
+                if (t3Checked) {
+                    if (placed === slot.answer) {
+                        cls += " correct";
+                        label = `✓ ${placed}`;
+                    } else {
+                        cls += " incorrect";
+                        label = `✗ ${placed || 'trống'} ➔ ${slot.answer}`;
+                    }
+                } else if (t3SelectedWord !== null) {
+                    cls += " ready-target";
+                }
+
+                el.className = cls;
+                el.innerText = label;
+            });
+
+            updateHeaderStats();
+        }
+
+        function handleT3DragOver(e, slotId) {
+            e.preventDefault();
+            if (!t3Checked) document.getElementById(`t3-slot-${slotId}`).classList.add('drag-over');
+        }
+
+        function handleT3DragLeave(slotId) {
+            document.getElementById(`t3-slot-${slotId}`).classList.remove('drag-over');
+        }
+
+        function handleT3Drop(e, slotId) {
+            e.preventDefault();
+            document.getElementById(`t3-slot-${slotId}`).classList.remove('drag-over');
+            if (t3Checked) return;
+            const draggedWord = e.dataTransfer.getData('text/plain') || t3SelectedWord;
+            if (!draggedWord) return;
+            placeT3Word(slotId, draggedWord);
+        }
+
+        function handleT3SlotClick(slotId) {
+            const slotObj = t3SlotsData.find(s => s.id === slotId);
+            if (t3Checked) {
+                speakText(`${slotObj.answer} ${slotObj.labelAfter}`.trim());
+                return;
+            }
+            playSound('click');
+            if (t3SelectedWord !== null) {
+                placeT3Word(slotId, t3SelectedWord);
+            } else if (t3Placements[slotId]) {
+                delete t3Placements[slotId];
+                renderTab3();
+            } else {
+                document.getElementById('t3-hint-bar').innerHTML =
+                    `⚠️ Hãy kéo 1 thẻ từ ở khung trên hoặc bấm chọn từ trước rồi chạm vào ô số (${slotId})!`;
+            }
+        }
+
+        function placeT3Word(slotId, word) {
+            Object.keys(t3Placements).forEach(k => {
+                if (t3Placements[k] === word) delete t3Placements[k];
+            });
+            t3Placements[slotId] = word;
+            t3SelectedWord = null;
+            playSound('click');
+            speakText(word);
+            document.getElementById('t3-hint-bar').innerHTML = `💡 Kéo thả thẻ từ hoặc bấm chọn từ rồi chạm vào ô trống (1)–(5)`;
+            renderTab3();
+        }
+
+        function checkTab3() {
+            const count = Object.keys(t3Placements).length;
+            if (count < 5 && !t3Checked) {
+                playSound('incorrect');
+                document.getElementById('t3-hint-bar').innerHTML =
+                    `⚠️ Bạn mới điền ${count}/5 ô trong bảng. Hãy hoàn thành đủ cả 5 ô trước khi kiểm tra nhé!`;
+                return;
+            }
+
+            t3Checked = true;
+            t3SelectedWord = null;
+
+            let correct = 0;
+            t3SlotsData.forEach(s => {
+                if (t3Placements[s.id] === s.answer) correct++;
+            });
+
+            t3Score = correct * 10;
+            renderTab3();
+
+            const panel = document.getElementById('t3-explanation-panel');
+            const banner = document.getElementById('t3-result-banner');
+            const list = document.getElementById('t3-explanations-list');
+            panel.classList.remove('hidden');
+
+            if (correct === 5) {
+                playSound('correct');
+                triggerVictory();
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500";
+                banner.innerText = `🎉 Tuyệt vời! Bạn hoàn thành chính xác cả 5 / 5 ô của Bảng 3 cột (+${t3Score} điểm)!`;
+            } else {
+                playSound('incorrect');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `📊 Kết quả Bài 3: Đúng ${correct} / 5 ô (+${t3Score} điểm). Xem dẫn chứng chi tiết bên dưới!`;
+            }
+
+            list.innerHTML = t3SlotsData.map(s => {
+                const isOk = t3Placements[s.id] === s.answer;
+                const fullPhrase = `${s.answer} ${s.labelAfter}`.trim();
+                return `
+                    <div class="p-3.5 rounded-xl border ${isOk ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-amber-300'} space-y-1">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <span class="font-extrabold text-emerald-950">Ô (${s.id}) [Cột ${s.column}]: Đáp án đúng là “${fullPhrase}”</span>
+                            <button type="button" onclick="speakText('${fullPhrase.replace(/'/g, "\\'")}')" class="bg-amber-300 hover:bg-amber-400 px-2.5 py-0.5 rounded-lg font-bold cursor-pointer">🔊 Nghe cụm từ</button>
+                        </div>
+                        <p class="text-gray-800">${s.explanation}</p>
+                    </div>
+                `;
+            }).join('');
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetTab3() {
+            playSound('click');
+            initTab3Data();
+            document.getElementById('t3-explanation-panel').classList.add('hidden');
+            document.getElementById('t3-hint-bar').innerHTML = `💡 Kéo thả thẻ từ hoặc bấm chọn từ rồi chạm vào ô trống (1)–(5)`;
+            renderTab3();
+        }
+
+        /* ==================== TAB 4: BÀI 4 (GHÉP CẶP HỎI & ĐÁP) ==================== */
+        function initTab4Data() {
+            t4BankList = shuffleArray(t4PairsData.map(p => ({ id: p.id, answer: p.answer })));
+            t4Placements = {};
+            t4SelectedAnswer = null;
+            t4Checked = false;
+            t4Score = 0;
+        }
+
+        function playPairExample() {
+            initAudio();
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u1 = new SpeechSynthesisUtterance("What festivals does your family celebrate every year?");
+            u1.lang = 'en-US';
+            u1.rate = 0.9;
+            u1.pitch = 1.1;
+            u1.onend = () => {
+                const u2 = new SpeechSynthesisUtterance("We celebrate Hung Kings' Temple Festival.");
+                u2.lang = 'en-US';
+                u2.rate = 0.9;
+                u2.pitch = 0.9;
+                window.speechSynthesis.speak(u2);
+            };
+            window.speechSynthesis.speak(u1);
+        }
+
+        function renderTab4() {
+            const bank = document.getElementById('t4-answer-bank');
+            bank.innerHTML = '';
+
+            const usedSet = new Set(Object.values(t4Placements));
+
+            t4BankList.forEach(item => {
+                if (usedSet.has(item.answer)) return;
+
+                const isSelected = t4SelectedAnswer === item.answer;
+                const chip = document.createElement('div');
+                chip.draggable = !t4Checked;
+                chip.className = isSelected
+                    ? "drag-chip p-3 rounded-xl border-2 border-amber-500 bg-amber-200 ring-2 ring-amber-300 font-bold text-emerald-950 flex items-center justify-between gap-2 shadow-sm"
+                    : "drag-chip p-3 rounded-xl border-2 border-emerald-400 bg-white hover:bg-emerald-50 font-semibold text-gray-900 flex items-center justify-between gap-2 shadow-sm";
+
+                chip.ondragstart = (e) => {
+                    if (t4Checked) return;
+                    chip.classList.add('dragging');
+                    t4SelectedAnswer = item.answer;
+                    e.dataTransfer.setData('text/plain', item.answer);
+                };
+                chip.ondragend = () => chip.classList.remove('dragging');
+
+                chip.onclick = () => {
+                    playSound('click');
+                    speakText(item.answer, 0.92);
+                    if (t4Checked) return;
+                    t4SelectedAnswer = (t4SelectedAnswer === item.answer) ? null : item.answer;
+                    document.getElementById('t4-hint-bar').innerHTML = t4SelectedAnswer
+                        ? `🎯 Đã chọn câu trả lời B — Hãy kéo hoặc chạm vào ô trống của câu hỏi A tương ứng!`
+                        : `💡 Kéo thả hoặc bấm chọn câu trả lời B rồi chạm vào ô trống của câu hỏi A tương ứng`;
+                    renderTab4();
+                };
+
+                chip.innerHTML = `
+                    <span><b>B:</b> ${item.answer}</span>
+                    <button type="button" onclick="event.stopPropagation(); speakText('${item.answer.replace(/'/g, "\\'")}', 0.92)" class="bg-amber-200 hover:bg-amber-300 px-2.5 py-0.5 rounded-lg shrink-0 cursor-pointer">🔊</button>
+                `;
+                bank.appendChild(chip);
+            });
+
+            const list = document.getElementById('t4-pairs-list');
+            list.innerHTML = '';
+
+            t4PairsData.forEach(pair => {
+                const placed = t4Placements[pair.id];
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border-2 border-emerald-200 p-4 space-y-2.5 shadow-sm";
+
+                const qRow = document.createElement('div');
+                qRow.className = "flex justify-between items-start gap-2";
+                qRow.innerHTML = `
+                    <p class="font-extrabold text-emerald-950"><span class="bg-emerald-700 text-white px-2 py-0.5 rounded-md mr-1.5">${pair.id}</span> A: ${pair.question}</p>
+                    <button type="button" onclick="speakText('${pair.question.replace(/'/g, "\\'")}', 1.1)" class="bg-emerald-100 hover:bg-emerald-200 px-2.5 py-0.5 rounded-lg font-bold shrink-0 cursor-pointer">🔊 Hỏi</button>
+                `;
+                card.appendChild(qRow);
+
+                let zoneClass = "drop-zone w-full justify-start text-left p-3";
+                let zoneLabel = placed ? `B: ${placed}` : "Kéo thả hoặc bấm chọn câu trả lời B vào đây...";
+
+                if (t4Checked) {
+                    if (placed === pair.answer) {
+                        zoneClass += " correct";
+                        zoneLabel = `✓ B: ${placed}`;
+                    } else {
+                        zoneClass += " incorrect";
+                        zoneLabel = `✗ Bạn chọn: ${placed || 'trống'} ➔ Đáp án đúng: ${pair.answer}`;
+                    }
+                } else if (t4SelectedAnswer !== null) {
+                    zoneClass += " ready-target";
+                }
+
+                const zone = document.createElement('div');
+                zone.className = zoneClass;
+                zone.innerText = zoneLabel;
+
+                zone.ondragover = (e) => {
+                    e.preventDefault();
+                    if (!t4Checked) zone.classList.add('drag-over');
+                };
+                zone.ondragleave = () => zone.classList.remove('drag-over');
+                zone.ondrop = (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    if (t4Checked) return;
+                    const dragged = e.dataTransfer.getData('text/plain') || t4SelectedAnswer;
+                    if (!dragged) return;
+                    placeT4Answer(pair.id, dragged);
+                };
+
+                zone.onclick = () => {
+                    if (t4Checked) {
+                        speakText(pair.answer, 0.92);
+                        return;
+                    }
+                    playSound('click');
+                    if (t4SelectedAnswer !== null) {
+                        placeT4Answer(pair.id, t4SelectedAnswer);
+                    } else if (placed) {
+                        delete t4Placements[pair.id];
+                        renderTab4();
+                    }
+                };
+
+                card.appendChild(zone);
+                list.appendChild(card);
+            });
+
+            updateHeaderStats();
+        }
+
+        function placeT4Answer(pairId, ans) {
+            Object.keys(t4Placements).forEach(k => {
+                if (t4Placements[k] === ans) delete t4Placements[k];
+            });
+            t4Placements[pairId] = ans;
+            t4SelectedAnswer = null;
+            playSound('click');
+            speakText(ans, 0.92);
+            document.getElementById('t4-hint-bar').innerHTML = `💡 Kéo thả hoặc bấm chọn câu trả lời B rồi chạm vào ô trống của câu hỏi A tương ứng`;
+            renderTab4();
+        }
+
+        function checkTab4() {
+            const count = Object.keys(t4Placements).length;
+            if (count < 4 && !t4Checked) {
+                playSound('incorrect');
+                document.getElementById('t4-hint-bar').innerHTML = `⚠️ Bạn mới ghép ${count}/4 cặp hỏi đáp. Hãy ghép đủ cả 4 cặp nhé!`;
+                return;
+            }
+
+            t4Checked = true;
+            t4SelectedAnswer = null;
+
+            let correct = 0;
+            t4PairsData.forEach(p => {
+                if (t4Placements[p.id] === p.answer) correct++;
+            });
+
+            t4Score = correct * 10;
+            renderTab4();
+
+            const panel = document.getElementById('t4-explanation-panel');
+            const banner = document.getElementById('t4-result-banner');
+            const list = document.getElementById('t4-explanations-list');
+            panel.classList.remove('hidden');
+
+            if (correct === 4) {
+                playSound('correct');
+                triggerVictory();
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500";
+                banner.innerText = `🎉 Xuất sắc! Bạn ghép đúng cả 4 / 4 cặp hội thoại (+${t4Score} điểm)!`;
+            } else {
+                playSound('incorrect');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `📊 Đúng ${correct} / 4 cặp (+${t4Score} điểm). Xem bản dịch & mẹo luyện nói theo cặp bên dưới!`;
+            }
+
+            list.innerHTML = t4PairsData.map(p => `
+                <div class="p-3.5 rounded-xl bg-white border border-amber-300 space-y-1">
+                    <p class="font-bold text-gray-900"><b>A:</b> ${p.question} <span class="text-emerald-800 font-normal italic">(${p.viQ})</span></p>
+                    <p class="font-bold text-emerald-950"><b>B:</b> ${p.answer} <span class="text-gray-700 font-normal italic">(${p.viA})</span></p>
+                    <p class="text-amber-950 pt-1 border-t border-amber-100">💡 ${p.tip}</p>
+                </div>
+            `).join('');
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetTab4() {
+            playSound('click');
+            initTab4Data();
+            document.getElementById('t4-explanation-panel').classList.add('hidden');
+            renderTab4();
+        }
+
+        /* ==================== TAB 5: BÀI 5 (SHORT TALK BUILDER - 3 CHỦ ĐỀ) ==================== */
+        function selectTalkTopic(idx) {
+            playSound('click');
+            t5CurrentTopic = idx;
+            t5Placements = {};
+            t5SelectedWord = null;
+            t5Checked = false;
+            document.getElementById('t5-explanation-panel').classList.add('hidden');
+
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById(`topic-btn-${i}`);
+                btn.className = (i === idx)
+                    ? "py-2 px-4 rounded-xl font-bold bg-emerald-700 text-white shadow cursor-pointer"
+                    : "py-2 px-4 rounded-xl font-bold bg-white text-emerald-900 border border-emerald-300 hover:bg-emerald-50 cursor-pointer";
+            }
+            renderTab5();
+        }
+
+        function renderTab5() {
+            const topic = t5Topics[t5CurrentTopic];
+            const box = document.getElementById('t5-builder-box');
+            box.innerHTML = '';
+
+            const header = document.createElement('div');
+            header.className = "flex flex-wrap justify-between items-center gap-2 border-b border-emerald-100 pb-2.5";
+            header.innerHTML = `
+                <h3 class="font-extrabold text-emerald-950">${topic.title}</h3>
+                <button type="button" onclick="speakText('${topic.fullEn.replace(/'/g, "\\'")}')" class="bg-amber-300 hover:bg-amber-400 text-emerald-950 font-bold px-3.5 py-1 rounded-xl shadow-sm cursor-pointer">
+                    🔊 Nghe bài nói mẫu
+                </button>
+            `;
+            box.appendChild(header);
+
+            // Kho từ kéo thả cho bài nói
+            const usedSet = new Set(Object.values(t5Placements));
+            const bankWrap = document.createElement('div');
+            bankWrap.className = "bg-emerald-50/90 border border-emerald-300 rounded-xl p-3.5 space-y-2";
+            bankWrap.innerHTML = `<div class="font-bold text-emerald-900">📦 Kéo thả hoặc bấm chọn từ để hoàn thiện bài thuyết trình (có 1 từ nhiễu):</div>`;
+
+            const chipsRow = document.createElement('div');
+            chipsRow.className = "flex flex-wrap gap-2";
+
+            topic.wordBank.forEach(word => {
+                if (usedSet.has(word)) return;
+                const isSelected = t5SelectedWord === word;
+                const chip = document.createElement('div');
+                chip.draggable = !t5Checked;
+                chip.className = isSelected
+                    ? "drag-chip py-1.5 px-3.5 rounded-xl border-2 border-amber-500 bg-amber-200 font-extrabold text-emerald-950 cursor-pointer"
+                    : "drag-chip py-1.5 px-3.5 rounded-xl border-2 border-emerald-400 bg-white hover:bg-emerald-100 font-bold text-gray-900 cursor-pointer";
+
+                chip.ondragstart = (e) => {
+                    if (t5Checked) return;
+                    t5SelectedWord = word;
+                    e.dataTransfer.setData('text/plain', word);
+                };
+
+                chip.onclick = () => {
+                    playSound('click');
+                    speakText(word);
+                    if (t5Checked) return;
+                    t5SelectedWord = (t5SelectedWord === word) ? null : word;
+                    renderTab5();
+                };
+                chip.innerText = word;
+                chipsRow.appendChild(chip);
+            });
+            bankWrap.appendChild(chipsRow);
+            box.appendChild(bankWrap);
+
+            // Đoạn văn bài nói có 4 chỗ trống
+            const para = document.createElement('div');
+            para.className = "p-4 rounded-xl bg-gray-50 border border-gray-200 leading-loose text-gray-900";
+
+            topic.parts.forEach(part => {
+                if (typeof part === 'string') {
+                    para.appendChild(document.createTextNode(` ${part} `));
+                } else {
+                    const bId = part.blankId;
+                    const placed = t5Placements[bId];
+                    const zone = document.createElement('span');
+
+                    let cls = "drop-zone mx-1 min-w-[125px]";
+                    let label = placed ? placed : `(${bId}) _____`;
+
+                    if (t5Checked) {
+                        if (placed === part.answer) {
+                            cls += " correct";
+                            label = `✓ ${placed}`;
+                        } else {
+                            cls += " incorrect";
+                            label = `✗ ${placed || 'trống'} ➔ ${part.answer}`;
+                        }
+                    } else if (t5SelectedWord !== null) {
+                        cls += " ready-target";
+                    }
+
+                    zone.className = cls;
+                    zone.innerText = label;
+
+                    zone.ondragover = (e) => {
+                        e.preventDefault();
+                        if (!t5Checked) zone.classList.add('drag-over');
+                    };
+                    zone.ondragleave = () => zone.classList.remove('drag-over');
+                    zone.ondrop = (e) => {
+                        e.preventDefault();
+                        zone.classList.remove('drag-over');
+                        if (t5Checked) return;
+                        const dragged = e.dataTransfer.getData('text/plain') || t5SelectedWord;
+                        if (!dragged) return;
+                        placeT5Word(bId, dragged);
+                    };
+
+                    zone.onclick = () => {
+                        if (t5Checked) {
+                            speakText(part.answer);
+                            return;
+                        }
+                        playSound('click');
+                        if (t5SelectedWord !== null) {
+                            placeT5Word(bId, t5SelectedWord);
+                        } else if (placed) {
+                            delete t5Placements[bId];
+                            renderTab5();
+                        }
+                    };
+
+                    para.appendChild(zone);
+                }
+            });
+
+            box.appendChild(para);
+            updateHeaderStats();
+        }
+
+        function placeT5Word(bId, word) {
+            Object.keys(t5Placements).forEach(k => {
+                if (t5Placements[k] === word) delete t5Placements[k];
+            });
+            t5Placements[bId] = word;
+            t5SelectedWord = null;
+            playSound('click');
+            speakText(word);
+            renderTab5();
+        }
+
+        function checkTab5() {
+            if (Object.keys(t5Placements).length < 4 && !t5Checked) {
+                playSound('incorrect');
+                return;
+            }
+            const topic = t5Topics[t5CurrentTopic];
+            t5Checked = true;
+            t5SelectedWord = null;
+
+            let correct = 0;
+            topic.parts.forEach(p => {
+                if (typeof p === 'object' && t5Placements[p.blankId] === p.answer) correct++;
+            });
+
+            t5Score = Math.max(t5Score, correct * 10);
+            renderTab5();
+
+            const panel = document.getElementById('t5-explanation-panel');
+            const banner = document.getElementById('t5-result-banner');
+            const list = document.getElementById('t5-explanations-list');
+            panel.classList.remove('hidden');
+
+            if (correct === 4) {
+                playSound('correct');
+                triggerVictory();
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500";
+                banner.innerText = `🎉 Tuyệt vời! Bài thuyết trình của bạn hoàn chỉnh 4 / 4 chỗ trống (+${t5Score} điểm)!`;
+            } else {
+                playSound('incorrect');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `📊 Đúng ${correct} / 4 chỗ trống. Xem bài nói hoàn chỉnh & giải thích từ vựng bên dưới!`;
+            }
+
+            list.innerHTML = `
+                <div class="p-3.5 rounded-xl bg-white border border-amber-300 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="font-extrabold text-emerald-950">🎤 Bài thuyết trình hoàn chỉnh:</span>
+                        <button type="button" onclick="speakText('${topic.fullEn.replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-0.5 rounded-lg font-bold cursor-pointer">🔊 Nghe toàn bài</button>
+                    </div>
+                    <p class="text-gray-900 font-medium">“${topic.fullEn}”</p>
+                    <p class="text-emerald-900 italic border-t border-amber-200 pt-1.5">🇻🇳 ${topic.fullVi}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1">
+                    <span class="font-extrabold text-emerald-950 block">✨ Từ vựng & cấu trúc ăn điểm khi thuyết trình nhóm:</span>
+                    <ul class="list-disc list-inside space-y-1 text-gray-800">
+                        ${topic.vocabNotes.map(n => `<li>${n}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetTab5() {
+            playSound('click');
+            t5Placements = {};
+            t5SelectedWord = null;
+            t5Checked = false;
+            document.getElementById('t5-explanation-panel').classList.add('hidden');
+            renderTab5();
+        }
+
+        window.onload = function() {
+            initSnow();
+            initTab2Data();
+            initTab3Data();
+            initTab4Data();
+
+            renderTab1();
+            renderTab2();
+            renderTab3();
+            renderTab4();
+            renderTab5();
+            updateHeaderStats();
+        };
+    </script>
+</body>
+</html>
